@@ -6,6 +6,7 @@ public class Livro {
     private String autor;
     private int ano;
     private boolean disponivel;
+    private String capa;
 
     public Livro(String titulo, String autor, int ano) {
         this.titulo = titulo;
@@ -19,6 +20,14 @@ public class Livro {
         this.titulo = titulo;
         this.autor = autor;
         this.ano = ano;
+        this.disponivel = true;
+    }
+
+    public Livro(String titulo, String autor, int ano, String capa) {
+        this.titulo = titulo;
+        this.autor = autor;
+        this.ano = ano;
+        this.capa = capa;
         this.disponivel = true;
     }
 
@@ -40,6 +49,14 @@ public class Livro {
 
     public int getAno() {
         return ano;
+    }
+
+    public String getCapa() {
+        return capa;
+    }
+
+    public void setCapa(String capa) {
+        this.capa = capa;
     }
 
     public boolean estaDisponivel() {
