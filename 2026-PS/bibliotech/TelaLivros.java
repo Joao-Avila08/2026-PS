@@ -15,13 +15,11 @@ import java.util.List;
 public class TelaLivros extends JFrame {
 
     private final LivroDAO dao = new LivroDAO();
-
     private final DefaultTableModel modelo;
     private final JTable tabela;
 
     private final JTextField campoId = new JTextField(6);
     private final JTextField campoTitulo = new JTextField(12);
-
     private final JLabel status = new JLabel("Pronto.");
 
     public TelaLivros() {
@@ -80,6 +78,7 @@ public class TelaLivros extends JFrame {
         JButton atualizar = new JButton("Atualizar listagem");
         JButton mostrarTodos = new JButton("Mostrar todos");
         JButton adicionarCapa = new JButton("Adicionar capa");
+        JButton novoLivro = new JButton("Novo livro");
 
         controles.add(texto("ID:"));
         controles.add(campoId);
@@ -92,6 +91,7 @@ public class TelaLivros extends JFrame {
         controles.add(atualizar);
         controles.add(mostrarTodos);
         controles.add(adicionarCapa);
+        controles.add(novoLivro);
 
         add(controles, BorderLayout.NORTH);
 
@@ -107,6 +107,7 @@ public class TelaLivros extends JFrame {
         atualizar.addActionListener(e -> carregarLivros());
         mostrarTodos.addActionListener(e -> carregarLivros());
         adicionarCapa.addActionListener(e -> selecionarCapa());
+        novoLivro.addActionListener(e -> novoLivro());
 
         campoId.addActionListener(e -> buscarLivro());
         campoTitulo.addActionListener(e -> buscarPorTitulo());
@@ -121,11 +122,17 @@ public class TelaLivros extends JFrame {
         return label;
     }
 
-    private void carregarLivros() {
-        modelo.setRowCount(0);
+    private void novoLivro() {
+        TelaCadastroLivro cadastro = new TelaCadastroLivro(this);
+        cadastro.setVisible(true);
+        carregarLivros();
+    }
 
+    private void carregarLivros() {
         try {
             List<Livro> livros = dao.listarLivros();
+
+            modelo.setRowCount(0);
 
             for (Livro livro : livros) {
                 adicionarLinha(livro);
@@ -174,34 +181,20 @@ public class TelaLivros extends JFrame {
             return;
         }
 
-        try {
-            if (id <= 0) {
-                throw new IllegalArgumentException(
-                    "O ID deve ser positivo."
-                );
-            }
-
-        } catch (IllegalArgumentException ex) {
+        if (id <= 0) {
             JOptionPane.showMessageDialog(
                 this,
-                ex.getMessage(),
+                "O ID deve ser positivo.",
                 "Entrada inválida",
                 JOptionPane.WARNING_MESSAGE
             );
             return;
         }
 
-        try {
-            Livro livro = dao.buscarLivroPorId(id);
-            modelo.setRowCount(0);
+        Livro livro;
 
-            if (livro == null) {
-                status.setText("Nenhum livro encontrado para o ID " + id);
-                JOptionPane.showMessageDialog(this, "Livro não encontrado.");
-            } else {
-                adicionarLinha(livro);
-                status.setText("Livro encontrado: " + livro.getTitulo());
-            }
+        try {
+            livro = dao.buscarLivroPorId(id);
 
         } catch (PersistenciaException e) {
             status.setText("Erro ao consultar o banco.");
@@ -209,10 +202,22 @@ public class TelaLivros extends JFrame {
 
             JOptionPane.showMessageDialog(
                 this,
-                "Não foi possível buscar o livro.",
+                "Não foi possível buscar o livro. Verifique a conexão com o MariaDB.",
                 "Erro de persistência",
                 JOptionPane.ERROR_MESSAGE
             );
+
+            return;
+        }
+
+        modelo.setRowCount(0);
+
+        if (livro == null) {
+            status.setText("Nenhum livro encontrado para o ID " + id);
+            JOptionPane.showMessageDialog(this, "Livro não encontrado.");
+        } else {
+            adicionarLinha(livro);
+            status.setText("Livro encontrado: " + livro.getTitulo());
         }
     }
 
@@ -229,22 +234,10 @@ public class TelaLivros extends JFrame {
             return;
         }
 
+        List<Livro> livros;
+
         try {
-            List<Livro> livros = dao.buscarLivrosPorTitulo(titulo);
-            modelo.setRowCount(0);
-
-            for (Livro livro : livros) {
-                adicionarLinha(livro);
-            }
-
-            status.setText("Livros encontrados: " + livros.size());
-
-            if (livros.isEmpty()) {
-                JOptionPane.showMessageDialog(
-                    this,
-                    "Nenhum livro encontrado."
-                );
-            }
+            livros = dao.buscarLivrosPorTitulo(titulo);
 
         } catch (PersistenciaException e) {
             status.setText("Erro ao consultar o banco.");
@@ -252,9 +245,26 @@ public class TelaLivros extends JFrame {
 
             JOptionPane.showMessageDialog(
                 this,
-                "Não foi possível buscar os livros.",
+                "Não foi possível buscar os livros. Verifique a conexão com o MariaDB.",
                 "Erro de persistência",
                 JOptionPane.ERROR_MESSAGE
+            );
+
+            return;
+        }
+
+        modelo.setRowCount(0);
+
+        for (Livro livro : livros) {
+            adicionarLinha(livro);
+        }
+
+        status.setText("Livros encontrados: " + livros.size());
+
+        if (livros.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Nenhum livro encontrado."
             );
         }
     }

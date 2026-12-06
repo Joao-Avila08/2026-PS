@@ -279,3 +279,41 @@ A classe `LivroDAO` possui os métodos:
 Os testes `TesteListarLivros` e `TesteBuscarLivro` verificam a listagem, a busca por ID existente e o tratamento de IDs inexistentes.
 
 As evidências estão na pasta `evidencias`.
+## 15. Correções e melhorias — Aula 47
+
+### P1 — Disponibilidade inicial dos livros
+
+Os construtores da classe `Livro` inicializam o atributo `disponivel` como `true`, garantindo que os livros cadastrados e recuperados do banco comecem disponíveis.
+
+### P2 — Segurança do banco de dados
+
+As permissões do usuário `bibliotech` foram ajustadas para permitir somente as operações necessárias:
+
+- SELECT
+- INSERT
+- UPDATE
+- DELETE
+
+A permissão ALTER foi removida do usuário da aplicação.
+
+O arquivo `banco.sql` contém a criação do banco de dados e da tabela `livros`, incluindo o campo `capa`.
+
+### P3 — Cadastro de livros pela interface
+
+Foi adicionada a opção de cadastrar novos livros pela interface gráfica, utilizando a classe `TelaCadastroLivro`.
+
+O formulário recebe título, autor e ano de publicação, valida os dados por meio de `ValidadorLivro` e utiliza `LivroDAO` para salvar o registro.
+
+### P4 — Tratamento de falhas na consulta
+
+As buscas por ID e por título foram ajustadas para preservar os dados que já estão exibidos na tabela quando ocorre uma falha de conexão com o banco.
+
+A interface apresenta uma mensagem de erro sem apagar os livros anteriormente carregados.
+
+### Testes das correções
+
+A classe `TesteCorrecoes` verifica as correções realizadas.
+
+Resultado: **5 testes passaram e 0 falharam.**
+
+A classe `TesteRequisitos` também foi executada novamente, com **20 testes aprovados e 0 falhas**.
