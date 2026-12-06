@@ -52,7 +52,6 @@ public class LivroDAO {
              PreparedStatement stmt = conexao.prepareStatement(sql)) {
 
             stmt.setInt(1, id);
-
             return stmt.executeUpdate() > 0;
 
         } catch (SQLException e) {
@@ -63,7 +62,6 @@ public class LivroDAO {
 
     public List<Livro> listarLivros() {
         List<Livro> livros = new ArrayList<>();
-
         String sql = "SELECT * FROM livros";
 
         try (Connection conexao = Conexao.conectar();
@@ -83,7 +81,7 @@ public class LivroDAO {
             }
 
         } catch (SQLException e) {
-            System.out.println("Erro ao listar livros: " + e.getMessage());
+            throw new PersistenciaException("Erro ao listar livros.", e);
         }
 
         return livros;
@@ -98,7 +96,6 @@ public class LivroDAO {
             stmt.setInt(1, id);
 
             try (ResultSet rs = stmt.executeQuery()) {
-
                 if (rs.next()) {
                     Livro livro = new Livro(
                         rs.getInt("id"),
@@ -113,7 +110,7 @@ public class LivroDAO {
             }
 
         } catch (SQLException e) {
-            System.out.println("Erro ao buscar livro: " + e.getMessage());
+            throw new PersistenciaException("Erro ao buscar livro por ID.", e);
         }
 
         return null;
@@ -121,7 +118,6 @@ public class LivroDAO {
 
     public List<Livro> buscarLivrosPorTitulo(String titulo) {
         List<Livro> livros = new ArrayList<>();
-
         String sql = "SELECT * FROM livros WHERE titulo LIKE ?";
 
         try (Connection conexao = Conexao.conectar();
@@ -130,7 +126,6 @@ public class LivroDAO {
             stmt.setString(1, "%" + titulo + "%");
 
             try (ResultSet rs = stmt.executeQuery()) {
-
                 while (rs.next()) {
                     Livro livro = new Livro(
                         rs.getInt("id"),
@@ -145,7 +140,7 @@ public class LivroDAO {
             }
 
         } catch (SQLException e) {
-            System.out.println("Erro ao buscar por título: " + e.getMessage());
+            throw new PersistenciaException("Erro ao buscar livros por título.", e);
         }
 
         return livros;

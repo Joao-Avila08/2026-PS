@@ -124,13 +124,26 @@ public class TelaLivros extends JFrame {
     private void carregarLivros() {
         modelo.setRowCount(0);
 
-        List<Livro> livros = dao.listarLivros();
+        try {
+            List<Livro> livros = dao.listarLivros();
 
-        for (Livro livro : livros) {
-            adicionarLinha(livro);
+            for (Livro livro : livros) {
+                adicionarLinha(livro);
+            }
+
+            status.setText("Livros apresentados: " + livros.size());
+
+        } catch (PersistenciaException e) {
+            status.setText("Erro ao consultar o banco.");
+            e.printStackTrace();
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Não foi possível consultar os livros. Verifique a conexão com o banco.",
+                "Erro de persistência",
+                JOptionPane.ERROR_MESSAGE
+            );
         }
-
-        status.setText("Livros apresentados: " + livros.size());
     }
 
     private void adicionarLinha(Livro livro) {
@@ -151,10 +164,6 @@ public class TelaLivros extends JFrame {
         try {
             id = Integer.parseInt(texto);
 
-            if (id <= 0) {
-                throw new NumberFormatException();
-            }
-
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(
                 this,
@@ -165,15 +174,45 @@ public class TelaLivros extends JFrame {
             return;
         }
 
-        Livro livro = dao.buscarLivroPorId(id);
-        modelo.setRowCount(0);
+        try {
+            if (id <= 0) {
+                throw new IllegalArgumentException(
+                    "O ID deve ser positivo."
+                );
+            }
 
-        if (livro == null) {
-            status.setText("Nenhum livro encontrado para o ID " + id);
-            JOptionPane.showMessageDialog(this, "Livro não encontrado.");
-        } else {
-            adicionarLinha(livro);
-            status.setText("Livro encontrado: " + livro.getTitulo());
+        } catch (IllegalArgumentException ex) {
+            JOptionPane.showMessageDialog(
+                this,
+                ex.getMessage(),
+                "Entrada inválida",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        try {
+            Livro livro = dao.buscarLivroPorId(id);
+            modelo.setRowCount(0);
+
+            if (livro == null) {
+                status.setText("Nenhum livro encontrado para o ID " + id);
+                JOptionPane.showMessageDialog(this, "Livro não encontrado.");
+            } else {
+                adicionarLinha(livro);
+                status.setText("Livro encontrado: " + livro.getTitulo());
+            }
+
+        } catch (PersistenciaException e) {
+            status.setText("Erro ao consultar o banco.");
+            e.printStackTrace();
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Não foi possível buscar o livro.",
+                "Erro de persistência",
+                JOptionPane.ERROR_MESSAGE
+            );
         }
     }
 
@@ -190,17 +229,33 @@ public class TelaLivros extends JFrame {
             return;
         }
 
-        List<Livro> livros = dao.buscarLivrosPorTitulo(titulo);
-        modelo.setRowCount(0);
+        try {
+            List<Livro> livros = dao.buscarLivrosPorTitulo(titulo);
+            modelo.setRowCount(0);
 
-        for (Livro livro : livros) {
-            adicionarLinha(livro);
-        }
+            for (Livro livro : livros) {
+                adicionarLinha(livro);
+            }
 
-        status.setText("Livros encontrados: " + livros.size());
+            status.setText("Livros encontrados: " + livros.size());
 
-        if (livros.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Nenhum livro encontrado.");
+            if (livros.isEmpty()) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Nenhum livro encontrado."
+                );
+            }
+
+        } catch (PersistenciaException e) {
+            status.setText("Erro ao consultar o banco.");
+            e.printStackTrace();
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Não foi possível buscar os livros.",
+                "Erro de persistência",
+                JOptionPane.ERROR_MESSAGE
+            );
         }
     }
 
@@ -278,8 +333,13 @@ public class TelaLivros extends JFrame {
                 }
 
             } catch (IOException e) {
+                e.printStackTrace();
+
                 JOptionPane.showMessageDialog(
-                    this, "Erro ao copiar imagem: " + e.getMessage()
+                    this,
+                    "Erro ao salvar imagem: " + e.getMessage(),
+                    "Erro de arquivo",
+                    JOptionPane.ERROR_MESSAGE
                 );
             }
         }
