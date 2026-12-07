@@ -317,3 +317,59 @@ A classe `TesteCorrecoes` verifica as correções realizadas.
 Resultado: **5 testes passaram e 0 falharam.**
 
 A classe `TesteRequisitos` também foi executada novamente, com **20 testes aprovados e 0 falhas**.
+cat >> README.md <<'EOF'
+
+## 16. Cadastro de leitores no banco de dados — Aula 48
+
+O cadastro de leitores passou a utilizar persistência no MariaDB, permitindo armazenar os dados dos leitores mesmo após o encerramento do programa.
+
+### Tabela leitores
+
+O arquivo `banco.sql` cria a tabela `leitores`, com os seguintes campos:
+
+- `id`: identificador único gerado automaticamente.
+- `nome`: nome do leitor.
+- `matricula`: matrícula única do leitor.
+- `limite_emprestimos`: quantidade máxima de livros permitida.
+
+### Classe Leitor e persistência
+
+A classe `Leitor` representa o leitor e possui seu identificador, limite de empréstimos e quantidade de livros em mãos.
+
+A classe `LeitorDAO` realiza as operações de persistência:
+
+- `adicionarLeitor()`: cadastra um leitor e impede matrículas duplicadas.
+- `buscarLeitorPorMatricula()`: busca um leitor pela matrícula.
+- `listarLeitores()`: retorna os leitores cadastrados.
+- `excluirLeitor()`: remove um leitor pelo ID.
+
+### Validação e interface gráfica
+
+A classe `ValidadorLeitor` verifica se o nome e a matrícula foram preenchidos e se o limite de empréstimos está entre 1 e 5.
+
+A classe `LeitorInvalidoException` representa os erros de validação.
+
+A classe `TelaLeitores` disponibiliza uma interface gráfica para cadastrar leitores e consultar os registros armazenados no banco.
+
+### Testes realizados
+
+A classe `TesteLeitores` verifica o cadastro, a busca por matrícula, a geração automática do ID, a possibilidade de empréstimo, a rejeição de matrículas duplicadas, a listagem e a limpeza dos dados de teste.
+
+Resultado: **7 testes passaram e 0 falharam.**
+
+Os testes gerais também foram executados novamente:
+
+- `TesteRequisitos`: 20 passaram e 0 falharam.
+- `TesteCorrecoes`: 5 passaram e 0 falharam.
+
+No total, foram aprovados **32 testes, sem falhas**.
+
+### Como executar
+
+Na pasta `bibliotech`, configure as credenciais do banco, prepare a tabela e compile:
+
+```bash
+sudo mariadb < banco.sql
+javac -cp ".:lib/*" *.java
+java -cp ".:lib/*" TesteLeitores
+java -cp ".:lib/*" TelaLeitores
